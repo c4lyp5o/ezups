@@ -10,6 +10,11 @@ and the file disagree (`v2.0.1` ↔ `"version": "2.0.1"`).
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-06
+
+### Changed
+- Dependencies updated to their latest releases, with Biome 2.6.10 as the linter.
+
 ## [2.1.0] - 2026-11-22
 
 ### Upgrading
