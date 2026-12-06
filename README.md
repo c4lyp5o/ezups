@@ -26,18 +26,25 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Running as a Docker Container
 
-A Dockerfile is included. The database is created automatically on first run.
-**Keep `/data` on a volume** — it holds the only copy of the database
-(`ezups.sqlite`) and of every uploaded file (`uploads/`), so recreating the container without them
-loses every share link.
+1. Copy the example compose file and the settings file:
 
-```bash
-docker build . -t ezups
-docker run -d -p <desired host port>:5000 --name ezups \
-  -v "$PWD/ezups-data:/data" \
-  -e PURGE_MAX_AGE_DAYS=7 \
-  ezups:latest
-```
+   ```bash
+   cp compose.example.yml compose.yml
+   cp .env.example .env
+   ```
+
+2. Optionally set `PURGE_MAX_AGE_DAYS` in `.env`.
+3. Start it:
+
+   ```bash
+   docker compose up -d
+   ```
+
+You should see ezups at http://localhost:5000.
+
+**Keep `./ezups-data`** — it holds the only copy of the database
+(`ezups.sqlite`) and of every uploaded file (`uploads/`), so recreating the container without it
+loses every share link.
 
 The app runs the retention sweep itself, daily at 01:00 (container time).
 `GET /api/v1/healthcheck` pings SQLite, so a corrupt or unwritable database
@@ -53,6 +60,14 @@ the only copy of the old rows, and they can be carved by hand (see
 `db-recovery` in the log for the path). Recovery is capped at
 `DB_MAX_RECOVERIES` per process so a failing disk cannot loop, and
 `DB_AUTO_RECOVER=0` restores fail-fast behaviour (the process exits instead).
+
+
+## Run behind a reverse proxy
+
+ezups works behind any reverse proxy (Traefik, Caddy, nginx, a cloud load balancer) or none. Point the proxy at port 5000 of the container.
+
+- **HTTPS**: serve ezups over HTTPS so files are not sent in the clear.
+- **Client IP**: nothing to set, but it assumes exactly one proxy. ezups reads the last `X-Forwarded-For` entry, the one your proxy adds, for its upload limit. Don't publish its port to the internet directly.
 
 ## Environment variables
 
