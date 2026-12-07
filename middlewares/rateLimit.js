@@ -1,26 +1,16 @@
 import { RATE_LIMIT } from "../config.js";
+import { clientIp as resolveCaller } from "../utils/clientIp.js";
 
 const hits = new Map();
 let lastSweep = 0;
 
-// Resolve the caller's IP. Exactly one trusted reverse proxy sits in front of
-// this app, and it APPENDS the socket address to X-Forwarded-For -- so the LAST
-// hop is the only entry a client cannot forge. Reading the FIRST entry (what
-// this did before) meant any client could send its own X-Forwarded-For and get
-// a fresh bucket per request, which defeated the limiter and left the
-// six-character share keys open to enumeration.
+// The caller's IP: the ez standard rule in utils/clientIp.js. X-Forwarded-For is
+// read only from a trusted proxy (TRUSTED_PROXIES, default private), walked from
+// the right. Before, the last hop was taken from anyone, so a client reaching
+// the port directly could pick a fresh bucket per request and enumerate the
+// six-character share keys.
 export function clientIp(request, server) {
-	const forwarded = request.headers.get("x-forwarded-for");
-	if (forwarded) {
-		const hops = forwarded
-			.split(",")
-			.map((hop) => hop.trim())
-			.filter(Boolean);
-		if (hops.length > 0) return hops[hops.length - 1];
-	}
-	const real = request.headers.get("x-real-ip");
-	if (real) return real.trim();
-	return server?.requestIP?.(request)?.address || "unknown";
+	return resolveCaller(request, server) ?? "unknown";
 }
 
 // Bun-native, dependency-free sliding-window limiter. Replaces express-rate-limit.
