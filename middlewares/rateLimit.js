@@ -3,7 +3,7 @@ import { RATE_LIMIT } from "../config.js";
 const hits = new Map();
 let lastSweep = 0;
 
-// Resolve the caller's IP. Exactly one trusted proxy (traefik) sits in front of
+// Resolve the caller's IP. Exactly one trusted reverse proxy sits in front of
 // this app, and it APPENDS the socket address to X-Forwarded-For -- so the LAST
 // hop is the only entry a client cannot forge. Reading the FIRST entry (what
 // this did before) meant any client could send its own X-Forwarded-For and get
