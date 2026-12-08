@@ -19,22 +19,25 @@ const withXff = (xff) =>
 	new Request("http://x/api/v1/upload", { headers: { "x-forwarded-for": xff } });
 
 describe("rate limiter trust boundary", () => {
-	it("uses the LAST X-Forwarded-For hop, the one traefik appends", () => {
-		expect(clientIp(withXff("1.2.3.4"), null)).toBe("1.2.3.4");
+	// The rule itself is covered in clientIp.test.js; these pin the limiter's key.
+	const peer = (address) => ({ requestIP: () => ({ address }) });
+
+	it("behind a private proxy, uses the hop it appended", () => {
+		expect(clientIp(withXff("1.2.3.4"), peer("172.18.0.5"))).toBe("1.2.3.4");
 		// A client-supplied first hop must not win.
-		expect(clientIp(withXff("spoofed, 1.2.3.4"), null)).toBe("1.2.3.4");
-		expect(clientIp(withXff("a, b, 9.9.9.9"), null)).toBe("9.9.9.9");
+		expect(clientIp(withXff("spoofed, 1.2.3.4"), peer("172.18.0.5"))).toBe("1.2.3.4");
 	});
 
-	it("falls back to X-Real-IP, then the socket", () => {
+	it("ignores X-Forwarded-For and X-Real-IP from a direct public caller", () => {
+		expect(clientIp(withXff("1.2.3.4"), peer("203.0.113.50"))).toBe("203.0.113.50");
 		expect(
-			clientIp(new Request("http://x/", { headers: { "x-real-ip": "8.8.8.8" } }), null),
-		).toBe("8.8.8.8");
-		expect(
-			clientIp(new Request("http://x/"), {
-				requestIP: () => ({ address: "10.0.0.5" }),
-			}),
-		).toBe("10.0.0.5");
+			clientIp(new Request("http://x/", { headers: { "x-real-ip": "8.8.8.8" } }), peer("203.0.113.50")),
+		).toBe("203.0.113.50");
+	});
+
+	it("falls back to the socket, then unknown", () => {
+		expect(clientIp(new Request("http://x/"), peer("10.0.0.5"))).toBe("10.0.0.5");
+		expect(clientIp(withXff("1.2.3.4"), null)).toBe("unknown");
 	});
 
 	it("counts a rotating spoofed first hop against the same caller", async () => {

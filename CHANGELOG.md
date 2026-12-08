@@ -10,6 +10,12 @@ and the file disagree (`v2.0.1` ↔ `"version": "2.0.1"`).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-08
+
+### Changed
+- **The upload limit can't be dodged with a made-up header.** ezups took the last `X-Forwarded-For` entry (or `X-Real-IP`) from anyone, so a client that reached the port directly could pick a fresh bucket per request. It now follows the ez standard: `X-Forwarded-For` is read only from a trusted proxy (`TRUSTED_PROXIES`, default `private`), walked from the right past trusted hops, and `X-Real-IP` is not read. A malformed value stops the start, and the effective value is logged at startup.
+- `compose.example.yml` is proxy-neutral: the published `:latest` image on a published port, data in `./<app>-data`, no proxy labels. The README's **Run behind a reverse proxy** section covers the rest.
+
 ## [2.1.1] - 2026-12-06
 
 ### Changed
