@@ -67,7 +67,8 @@ the only copy of the old rows, and they can be carved by hand (see
 ezups works behind any reverse proxy (Traefik, Caddy, nginx, a cloud load balancer) or none. Point the proxy at port 5000 of the container.
 
 - **HTTPS**: serve ezups over HTTPS so files are not sent in the clear.
-- **Client IP**: nothing to set, but it assumes exactly one proxy. ezups reads the last `X-Forwarded-For` entry, the one your proxy adds, for its upload limit. Don't publish its port to the internet directly.
+- **Client IP**: nothing to set for a proxy on the same Docker network or LAN. ezups reads `X-Forwarded-For` from private and loopback peers (`TRUSTED_PROXIES=private`, the default). For a proxy elsewhere, set `TRUSTED_PROXIES` to its address or subnet; `none` turns forwarding headers off.
+- **Close the port**: with a proxy in front, don't publish port 5000 to the network. Remove `ports:` or bind it to `127.0.0.1`. Otherwise someone can reach ezups around the proxy and choose their own IP.
 
 ## Environment variables
 

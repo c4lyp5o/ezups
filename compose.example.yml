@@ -16,5 +16,7 @@ services:
     env_file:
       - path: .env
         required: false
+    # environment:
+    #   - TRUSTED_PROXIES=private   # the default; README, "Run behind a reverse proxy"
     volumes:
       - ./ezups-data:/data

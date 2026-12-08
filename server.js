@@ -7,6 +7,7 @@ import logger from "./utils/logger.js";
 import { HttpRoutes } from "./routes/httpRoutes.js";
 import { sweepExpired } from "./controllers/httpControllers.js";
 import { schedule } from "./utils/schedule.js";
+import { describeTrustedProxies } from "./utils/clientIp.js";
 
 // The static plugin errors on a missing assets dir; make sure the runtime
 // dirs exist even before the client has been built (dev mode, fresh checkout).
@@ -77,6 +78,8 @@ export const app = new Elysia()
 			maxAge: 7 * 24 * 60 * 60,
 		}),
 	);
+
+logger.info(`[app] ${describeTrustedProxies()}`);
 
 app.listen(PORT, () => {
 	logger.info(`[app] ezups is running on port ${PORT}`);
