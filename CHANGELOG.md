@@ -10,6 +10,8 @@ and the file disagree (`v2.0.1` ↔ `"version": "2.0.1"`).
 
 ## [Unreleased]
 
+## [2.2.1] - 2027-01-01
+
 ### Changed
 - Dependencies updated.
 
